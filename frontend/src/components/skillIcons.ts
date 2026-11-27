@@ -1,8 +1,10 @@
 import type { IconType } from 'react-icons'
 import { FiCpu, FiMessageSquare, FiRepeat, FiServer, FiUsers, FiShield, FiDatabase } from 'react-icons/fi'
 import {
+  SiCsharp,
   SiCss3,
   SiDocker,
+  SiDotnet,
   SiExpress,
   SiFramer,
   SiGit,
@@ -46,6 +48,10 @@ export const SKILL_ICONS: Record<string, IconType> = {
   Prisma: SiPrisma,
   Java: SiOpenjdk,
   'Spring Boot': SiSpringboot,
+  'C#': SiCsharp,
+  '.NET': SiDotnet,
+  'Lógica de Programação': FiCpu,
+  Robótica: FiCpu,
   'APIs REST': FiServer,
   H2: FiDatabase,
   'APIs de LLMs': SiOpenai,

@@ -22,14 +22,14 @@ export const PROFILE = {
   about: [
     'Sou Desenvolvedor de Software com experiência prática no desenvolvimento de sistemas escaláveis e interfaces de alta performance. Minha atuação é focada no ecossistema JavaScript — React, Next.js e Node.js — com base sólida em TypeScript e PHP.',
     'Meu diferencial está na convergência entre o desenvolvimento web tradicional e a Inteligência Artificial: integro APIs de LLMs e aplico engenharia de prompt, sempre com Clean Code e POO, para entregar soluções que unem performance e inteligência.',
-    'A experiência como monitor de informática me deu comunicação técnica clara, e a formação técnica em Finanças me traz uma visão analítica para modelar regras de negócio complexas.',
+    'Como monitor de informática, ensinei lógica de programação e robótica com projetos práticos — o que me deu comunicação técnica clara. Já a formação técnica em Finanças e o estágio em contabilidade me trazem uma visão analítica para modelar regras de negócio complexas.',
   ],
 }
 
 export const LANGUAGES = [
   { name: 'Português', level: 'Nativo' },
-  { name: 'Inglês', level: 'Profissional' },
-  { name: 'Espanhol', level: 'Profissional' },
+  { name: 'Inglês', level: 'B1 · Intermediário' },
+  { name: 'Espanhol', level: 'B1 · Intermediário' },
 ]
 
 export type Experience = {
@@ -63,6 +63,7 @@ export const EXPERIENCES: Experience[] = [
     highlights: [
       'Criação de um jogo educativo para o Atendimento Educacional Especializado (AEE).',
       'Une educação ambiental e inclusão de estudantes atípicos, com foco em acessibilidade.',
+      'Colaboração direta com stakeholders no levantamento de requisitos, garantindo entregas alinhadas aos objetivos pedagógicos.',
     ],
     tags: ['JavaScript', 'HTML', 'CSS', 'Acessibilidade'],
   },
@@ -83,11 +84,23 @@ export const EXPERIENCES: Experience[] = [
     company: 'EMEF Joaquim Rufino de Oliveira',
     period: 'Fev 2023 — Dez 2023',
     location: 'Altaneira, CE · Presencial',
-    summary: 'Aulas de informática do básico ao avançado e gestão do laboratório.',
+    summary: 'Aulas de informática, lógica de programação e robótica, além da gestão do laboratório.',
     highlights: [
-      'Criação de materiais didáticos adaptados ao perfil de cada turma.',
-      'Acompanhamento da evolução dos alunos e treinamentos sobre uso dos equipamentos.',
+      'Instrutor de lógica de programação e robótica, desenvolvendo o raciocínio lógico dos alunos com projetos práticos.',
+      'Criação de materiais didáticos (vídeos e tutoriais) adaptados ao perfil de cada turma.',
       'Organização do ambiente e manutenção dos computadores do laboratório.',
+    ],
+    tags: ['Lógica de Programação', 'Robótica'],
+  },
+  {
+    role: 'Estagiário de Contabilidade',
+    company: 'J&A Contabilidade',
+    period: 'Ago 2019 — Jan 2020',
+    location: 'Nova Olinda, CE · Presencial',
+    summary: 'Primeiro contato com sistemas de gestão e análise de dados aplicados a negócios.',
+    highlights: [
+      'Lançamentos contábeis em sistemas e apoio a auditorias internas.',
+      'Análise de informações e processos, elaborando relatórios para apoiar decisões estratégicas.',
     ],
   },
 ]
@@ -96,8 +109,9 @@ export const EDUCATION = [
   {
     course: 'Análise e Desenvolvimento de Sistemas',
     degree: 'Tecnólogo (CST)',
-    school: 'Centro Universitário Paraíso',
+    school: 'Centro Universitário Paraíso — UniFAP',
     period: '2021 — 2024',
+    detail: 'Ênfase em Programação para Web e Desenvolvimento de Software',
   },
   {
     course: 'Técnico em Finanças',
@@ -107,12 +121,13 @@ export const EDUCATION = [
   },
 ]
 
-export const CERTIFICATIONS = [
-  'Imersão Dev Back-End',
-  'Fundamentos de Desenvolvimento Web',
-  'HTML e CSS: ambientes de desenvolvimento, estrutura de arquivos e tags',
-  'A Importância de Analisar a Qualidade da Internet',
-  'Inglês para Iniciantes — Módulo 01',
+export const CERTIFICATIONS: { name: string; issuer?: string; hours?: string }[] = [
+  { name: 'Fullstack Developer', issuer: 'Akad', hours: '79h' },
+  { name: 'Imersões em IA e Desenvolvimento Front-End e Back-End', issuer: 'Alura · Google Gemini', hours: '+40h' },
+  { name: 'Banco de Dados: da modelagem à SQL com PostgreSQL', hours: '8,5h' },
+  { name: 'Introdução ao .NET', hours: '2h' },
+  { name: 'Inglês do Básico ao Avançado', hours: '300h' },
+  { name: 'Fundamentos de Desenvolvimento Web' },
 ]
 
 export type SkillGroup = {
@@ -131,7 +146,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
   {
     title: 'Back-end',
     description: 'APIs, regras de negócio e persistência.',
-    skills: ['Node.js', 'Express', 'PHP', 'PostgreSQL', 'Prisma', 'Java', 'Spring Boot', 'APIs REST'],
+    skills: ['Node.js', 'Express', 'PHP', 'PostgreSQL', 'Prisma', 'Java', 'Spring Boot', 'C#', '.NET', 'APIs REST'],
   },
   {
     title: 'IA & Eficiência',

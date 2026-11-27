@@ -21,6 +21,7 @@ export default function Education() {
                   </p>
                   <h3 className="mt-1.5 text-lg font-medium text-zinc-50">{ed.course}</h3>
                   <p className="text-sm text-zinc-400">{ed.school}</p>
+                  {'detail' in ed && ed.detail && <p className="mt-2 text-sm text-zinc-500">{ed.detail}</p>}
                 </div>
               </Reveal>
             ))}
@@ -33,8 +34,12 @@ export default function Education() {
             </div>
             <ul className="divide-y divide-white/[0.06]">
               {CERTIFICATIONS.map((c) => (
-                <li key={c} className="py-3 text-sm leading-snug text-zinc-400 first:pt-0 last:pb-0">
-                  {c}
+                <li key={c.name} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="text-sm leading-snug text-zinc-300">{c.name}</p>
+                    {c.issuer && <p className="mt-0.5 text-xs text-zinc-500">{c.issuer}</p>}
+                  </div>
+                  {c.hours && <span className="shrink-0 font-mono text-xs text-zinc-500">{c.hours}</span>}
                 </li>
               ))}
             </ul>
