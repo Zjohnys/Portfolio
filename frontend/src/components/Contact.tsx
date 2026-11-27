@@ -1,244 +1,189 @@
-import { motion } from 'framer-motion'
-import { useState } from 'react'
-import { FiMail, FiPhone, FiGithub, FiLinkedin, FiInstagram } from 'react-icons/fi'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { FiArrowUpRight, FiCheck, FiCopy, FiGithub, FiInstagram, FiLinkedin, FiMail, FiPhone, FiSend } from 'react-icons/fi'
+import { PROFILE } from '../data/portfolioData'
+import { Reveal, SectionHeading } from './ui'
+
+const inputClass =
+  'w-full rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-600 transition-colors focus:border-accent/60 focus:bg-white/[0.04] focus:outline-none focus-visible:ring-0'
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitMessage, setSubmitMessage] = useState('')
+  const [form, setForm] = useState({ name: '', email: '', message: '' })
+  const [copied, setCopied] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Sem backend (GitHub Pages): envia via FormSubmit, que repassa para o Gmail.
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    setIsSubmitting(true)
-
+    setStatus('sending')
     try {
-      const response = await fetch('/api/contact', {
+      const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          nome: form.name,
+          email: form.email,
+          mensagem: form.message,
+          _subject: `Contato pelo portfólio — ${form.name}`,
+          _replyto: form.email,
+          _template: 'table',
+          _captcha: 'false',
+        }),
       })
-
-      if (response.ok) {
-        const data = await response.json()
-        setSubmitMessage(data.message || 'Mensagem enviada com sucesso!')
-        setFormData({ name: '', email: '', subject: '', message: '' })
-        setTimeout(() => setSubmitMessage(''), 5000)
-      } else {
-        const data = await response.json().catch(() => null)
-        setSubmitMessage(data?.error || 'Erro ao enviar mensagem. Tente novamente.')
-      }
-    } catch (error) {
-      setSubmitMessage('Erro de conexão. Por favor, tente novamente.')
-    } finally {
-      setIsSubmitting(false)
+      const data = await res.json().catch(() => null)
+      if (!res.ok || data?.success === false || data?.success === 'false') throw new Error(data?.message)
+      setStatus('success')
+      setForm({ name: '', email: '', message: '' })
+    } catch {
+      setStatus('error')
     }
   }
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-      },
-    },
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`
+    }
   }
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8 },
-    },
-  }
+  const whatsapp = `https://wa.me/${PROFILE.phoneHref.replace(/\D/g, '')}`
 
   return (
-    <section id="contato" className="py-20 px-4 bg-slate-950 relative overflow-hidden">
-      <div className="max-w-6xl mx-auto">
-        <motion.h2
-          className="text-4xl md:text-5xl font-bold text-center mb-16"
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          Entre em <span className="text-cyan-400">Contato</span>
-        </motion.h2>
+    <section id="contato" className="section">
+      <div className="container-page">
+        <SectionHeading
+          index="06"
+          eyebrow="Contato"
+          title={
+            <>
+              Tem um projeto ou vaga? <span className="text-zinc-500">Vamos conversar.</span>
+            </>
+          }
+          description="Estou aberto a oportunidades como desenvolvedor e a colaborar em projetos que gerem impacto real."
+        />
 
-        <motion.div
-          className="grid md:grid-cols-2 gap-12"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-        >
-          {/* Contact Info */}
-          <motion.div className="space-y-8" variants={itemVariants}>
-            <div>
-              <h3 className="text-2xl font-bold mb-6 text-cyan-400">Informações de Contato</h3>
-              <p className="text-gray-300 mb-8">
-                Sinta-se à vontade para entrar em contato comigo. Responderei assim que possível.
+        <div className="grid gap-4 lg:grid-cols-5">
+          {/* Canais */}
+          <Reveal className="flex flex-col gap-4 lg:col-span-2">
+            <div className="card p-6">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">E-mail</p>
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <a href={`mailto:${PROFILE.email}`} className="link-underline truncate text-lg text-zinc-50">
+                  {PROFILE.email}
+                </a>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  aria-label="Copiar e-mail"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/[0.08] text-zinc-400 transition-colors hover:border-white/20 hover:text-zinc-50"
+                >
+                  {copied ? <FiCheck className="text-emerald-400" /> : <FiCopy size={15} />}
+                </button>
+              </div>
+              <p aria-live="polite" className="mt-1 h-4 text-xs text-emerald-400">
+                {copied ? 'Copiado!' : ''}
               </p>
             </div>
 
-            {[
-              {
-                icon: FiMail,
-                label: 'Email',
-                value: 'johnmoreira42@gmail.com',
-                href: 'mailto:johnmoreira42@gmail.com',
-              },
-              {
-                icon: FiPhone,
-                label: 'Telefone',
-                value: '+55 (88) 99204-3883',
-                href: 'tel:+5588992043883',
-              },
-            ].map((item, index) => {
-              const Icon = item.icon
-              return (
-                <motion.a
-                  key={index}
-                  href={item.href}
-                  className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-lg border border-slate-700 hover:border-cyan-500/50 hover:bg-slate-800 transition-all"
-                  whileHover={{ x: 5 }}
-                >
-                  <div className="w-12 h-12 bg-cyan-500/10 rounded-lg flex items-center justify-center">
-                    <Icon className="w-6 h-6 text-cyan-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-400">{item.label}</p>
-                    <p className="text-lg font-semibold text-white">{item.value}</p>
-                  </div>
-                </motion.a>
-              )
-            })}
-
-            {/* Social Links */}
-            <div>
-              <h4 className="text-lg font-semibold mb-4 text-white">Redes Sociais</h4>
-              <div className="flex gap-4">
-                {[
-                  { name: 'GitHub', icon: FiGithub, href: 'https://github.com/Zjohnys' },
-                  { name: 'LinkedIn', icon: FiLinkedin, href: 'https://www.linkedin.com/in/john-lmoreira/' },
-                  { name: 'Instagram', icon: FiInstagram, href: 'https://www.instagram.com/john_lmoreira/' },
-                ].map((social, index) => {
-                  const Icon = social.icon
-                  return (
-                    <motion.a
-                      key={index}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-12 h-12 bg-slate-800/50 border border-slate-700 rounded-lg flex items-center justify-center hover:border-cyan-500/50 hover:bg-slate-800 transition-all"
-                      whileHover={{ scale: 1.2, rotate: 10 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Icon className="w-6 h-6 text-cyan-400" />
-                    </motion.a>
-                  )
-                })}
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="card card-hover group flex items-center justify-between p-6">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">Telefone / WhatsApp</p>
+                <p className="mt-2 flex items-center gap-2 text-lg text-zinc-50">
+                  <FiPhone size={16} className="text-accent" /> {PROFILE.phone}
+                </p>
               </div>
+              <FiArrowUpRight className="text-zinc-500 transition-colors group-hover:text-accent" />
+            </a>
+
+            <div className="grid grid-cols-3 gap-4">
+              {[
+                { href: PROFILE.socials.github, icon: FiGithub, label: 'GitHub' },
+                { href: PROFILE.socials.linkedin, icon: FiLinkedin, label: 'LinkedIn' },
+                { href: PROFILE.socials.instagram, icon: FiInstagram, label: 'Instagram' },
+              ].map(({ href, icon: Icon, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="card card-hover flex flex-col items-center gap-2 py-5 text-zinc-400 hover:text-zinc-50"
+                >
+                  <Icon size={20} />
+                  <span className="text-xs">{label}</span>
+                </a>
+              ))}
             </div>
-          </motion.div>
+          </Reveal>
 
-          {/* Contact Form */}
-          <motion.form
-            className="space-y-4"
-            onSubmit={handleSubmit}
-            variants={itemVariants}
-          >
-            <div>
-              <label className="block text-sm font-semibold text-gray-300 mb-2">Nome</label>
-              <motion.input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 transition-all text-white placeholder-gray-500"
-                placeholder="Seu nome"
-                whileFocus={{ scale: 1.02 }}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-gray-300 mb-2">Email</label>
-              <motion.input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 transition-all text-white placeholder-gray-500"
-                placeholder="seu@email.com"
-                whileFocus={{ scale: 1.02 }}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-gray-300 mb-2">Assunto</label>
-              <motion.input
-                type="text"
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 transition-all text-white placeholder-gray-500"
-                placeholder="Assunto da mensagem"
-                whileFocus={{ scale: 1.02 }}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-gray-300 mb-2">Mensagem</label>
-              <motion.textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                required
-                rows={5}
-                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 transition-all text-white placeholder-gray-500 resize-none"
-                placeholder="Sua mensagem..."
-                whileFocus={{ scale: 1.02 }}
-              />
-            </div>
-
-            {submitMessage && (
-              <motion.div
-                className={`p-4 rounded-lg text-center ${
-                  submitMessage.includes('sucesso')
-                    ? 'bg-green-500/10 text-green-400'
-                    : 'bg-red-500/10 text-red-400'
-                }`}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                {submitMessage}
-              </motion.div>
-            )}
-
-            <motion.button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg hover:shadow-lg hover:shadow-cyan-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              {isSubmitting ? 'Enviando...' : 'Enviar Mensagem'}
-            </motion.button>
-          </motion.form>
-        </motion.div>
+          {/* Formulário */}
+          <Reveal delay={0.1} className="card p-6 sm:p-8 lg:col-span-3">
+            <form onSubmit={handleSubmit} className="flex h-full flex-col gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-sm text-zinc-400">Nome</span>
+                  <input name="name" required value={form.name} onChange={handleChange} placeholder="Seu nome" autoComplete="name" className={inputClass} />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-sm text-zinc-400">E-mail</span>
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="voce@empresa.com"
+                    autoComplete="email"
+                    className={inputClass}
+                  />
+                </label>
+              </div>
+              <label className="flex flex-1 flex-col">
+                <span className="mb-2 block text-sm text-zinc-400">Mensagem</span>
+                <textarea
+                  name="message"
+                  required
+                  rows={6}
+                  value={form.message}
+                  onChange={handleChange}
+                  placeholder="Conte um pouco sobre o projeto ou a vaga…"
+                  className={`${inputClass} flex-1 resize-none`}
+                />
+              </label>
+              <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p aria-live="polite" className="flex items-center gap-1.5 text-xs">
+                  {status === 'success' && (
+                    <span className="flex items-center gap-1.5 text-emerald-400">
+                      <FiCheck /> Mensagem enviada! Obrigado pelo contato.
+                    </span>
+                  )}
+                  {status === 'error' && (
+                    <span className="text-red-400">
+                      Não foi possível enviar. Tente pelo{' '}
+                      <a href={`mailto:${PROFILE.email}`} className="underline">
+                        e-mail direto
+                      </a>
+                      .
+                    </span>
+                  )}
+                  {(status === 'idle' || status === 'sending') && (
+                    <span className="flex items-center gap-1.5 text-zinc-500">
+                      <FiMail /> A mensagem chega direto no meu e-mail.
+                    </span>
+                  )}
+                </p>
+                <button type="submit" disabled={status === 'sending'} className="btn-primary disabled:cursor-wait disabled:opacity-60">
+                  {status === 'sending' ? 'Enviando…' : 'Enviar mensagem'}
+                  <FiSend />
+                </button>
+              </div>
+            </form>
+          </Reveal>
+        </div>
       </div>
     </section>
   )

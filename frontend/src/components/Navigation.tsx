@@ -1,115 +1,135 @@
-import { motion } from 'framer-motion'
-import { useState } from 'react'
-import { FiMenu, FiX } from 'react-icons/fi'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi'
 
-interface NavigationProps {
-  scrollY: number
-}
+export const NAV_LINKS = [
+  { id: 'sobre', label: 'Sobre' },
+  { id: 'projetos', label: 'Projetos' },
+  { id: 'experiencia', label: 'Experiência' },
+  { id: 'habilidades', label: 'Stack' },
+  { id: 'formacao', label: 'Formação' },
+]
 
-export default function Navigation({ scrollY }: NavigationProps) {
+export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState<string>('')
 
-  const links = ['Sobre', 'Projetos', 'Experiencia', 'Habilidades', 'Contato']
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
-  const navVariants = {
-    hidden: { opacity: 0, y: -10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
+  // Destaca a seção visível no centro da tela
+  useEffect(() => {
+    const sections = [...NAV_LINKS.map((l) => l.id), 'contato']
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        })
       },
-    },
-  }
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
 
-  const linkVariants = {
-    hidden: { opacity: 0, y: -5 },
-    visible: { opacity: 1, y: 0 },
-  }
+    sections.forEach((s) => observer.observe(s))
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   return (
-    <motion.nav
-      className={`fixed w-full z-50 transition-all duration-300 ${
-        scrollY > 50
-          ? 'bg-slate-900/80 backdrop-blur-md shadow-lg'
-          : 'bg-transparent'
-      }`}
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <motion.a
-            href="#"
-            className="flex items-center cursor-pointer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <span className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-              JohnDev
-            </span>
-          </motion.a>
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+      <nav
+        aria-label="Principal"
+        className={`mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border px-3 pl-5 transition-all duration-300 ${
+          scrolled || isOpen
+            ? 'border-white/[0.08] bg-zinc-950/70 shadow-[0_8px_32px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl'
+            : 'border-transparent bg-transparent'
+        }`}
+      >
+        <a href="#" className="group flex items-center gap-2.5" aria-label="Início">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-zinc-50 font-mono text-sm font-semibold text-zinc-950 transition-transform group-hover:rotate-[-6deg]">
+            J
+          </span>
+          <span className="hidden font-medium tracking-tight text-zinc-100 sm:inline">John Moreira</span>
+        </a>
 
-          {/* Desktop Menu */}
-          <motion.div
-            className="hidden md:flex items-center gap-1"
-            variants={navVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            {links.map((link) => (
-              <motion.a
-                key={link}
-                href={`#${link.toLowerCase()}`}
-                className="px-4 py-2 rounded-lg text-gray-300 hover:text-cyan-400 transition-colors"
-                variants={linkVariants}
-                whileHover={{ scale: 1.05, backgroundColor: 'rgba(6, 182, 212, 0.1)' }}
-                whileTap={{ scale: 0.95 }}
+        <ul className="hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map((link) => (
+            <li key={link.id} className="relative">
+              <a
+                href={`#${link.id}`}
+                className={`relative z-10 block rounded-full px-4 py-1.5 text-sm transition-colors ${
+                  active === link.id ? 'text-zinc-50' : 'text-zinc-400 hover:text-zinc-100'
+                }`}
               >
-                {link}
-              </motion.a>
-            ))}
-          </motion.div>
+                {link.label}
+              </a>
+              {active === link.id && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-full bg-white/[0.07]"
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
 
-          {/* Mobile Menu Button */}
-          <motion.button
-            className="md:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700"
-            onClick={() => setIsOpen(!isOpen)}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+        <div className="flex items-center gap-2">
+          <a href="#contato" className="btn-primary hidden !py-2 sm:inline-flex">
+            Vamos conversar
+            <FiArrowUpRight />
+          </a>
+          <button
+            type="button"
+            className="grid h-10 w-10 place-items-center rounded-full text-zinc-300 hover:bg-white/5 md:hidden"
+            onClick={() => setIsOpen((v) => !v)}
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
+            aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
           >
-            {isOpen ? (
-              <FiX className="w-6 h-6" />
-            ) : (
-              <FiMenu className="w-6 h-6" />
-            )}
-          </motion.button>
+            {isOpen ? <FiX size={20} /> : <FiMenu size={20} />}
+          </button>
         </div>
+      </nav>
 
-        {/* Mobile Menu */}
+      <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="md:hidden bg-slate-800 rounded-lg mt-2 p-4"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            id="mobile-menu"
+            className="mx-auto mt-2 max-w-6xl overflow-hidden rounded-3xl border border-white/[0.08] bg-zinc-950/90 p-2 backdrop-blur-xl md:hidden"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
           >
-            {links.map((link) => (
-              <motion.a
-                key={link}
-                href={`#${link.toLowerCase()}`}
-                className="block px-4 py-2 rounded-lg text-gray-300 hover:text-cyan-400 hover:bg-slate-700 transition-colors"
+            {[...NAV_LINKS, { id: 'contato', label: 'Contato' }].map((link) => (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
                 onClick={() => setIsOpen(false)}
-                whileHover={{ x: 5 }}
+                className={`flex items-center justify-between rounded-2xl px-4 py-3 text-base ${
+                  active === link.id ? 'bg-white/[0.06] text-zinc-50' : 'text-zinc-300'
+                }`}
               >
-                {link}
-              </motion.a>
+                {link.label}
+                <FiArrowUpRight className="text-zinc-500" />
+              </a>
             ))}
           </motion.div>
         )}
-      </div>
-    </motion.nav>
+      </AnimatePresence>
+    </header>
   )
 }

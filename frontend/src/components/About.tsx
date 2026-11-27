@@ -1,111 +1,81 @@
-import { motion } from 'framer-motion'
+import { FiCode, FiCpu, FiGlobe, FiTrendingUp, FiUsers, FiZap } from 'react-icons/fi'
+import { LANGUAGES, PROFILE } from '../data/portfolioData'
+import { Reveal, SectionHeading } from './ui'
+
+const PRINCIPLES = [
+  { icon: FiCode, title: 'Clean Code & POO', text: 'Código legível, testável e fácil de evoluir.' },
+  { icon: FiZap, title: 'Performance', text: 'Interfaces rápidas e leves em qualquer dispositivo.' },
+  { icon: FiUsers, title: 'Acessibilidade', text: 'Produtos pensados para todas as pessoas.' },
+]
 
 export default function About() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-      },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, x: -50 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: 0.8, ease: 'easeOut' },
-    },
-  }
-
   return (
-    <section id="sobre" className="py-20 px-4 bg-slate-900/50 relative overflow-hidden">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          className="grid md:grid-cols-2 gap-12 items-center"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-        >
-          {/* Left Side - Profile Image */}
-          <motion.div
-            className="relative flex justify-center md:justify-start"
-            variants={itemVariants}
-          >
-            <motion.div
-              className="w-full max-w-md aspect-square rounded-2xl overflow-hidden shadow-2xl border-2 border-cyan-500/20"
-              whileHover={{ scale: 1.05, rotate: 2 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-            >
-              <img
-                src="https://avatars.githubusercontent.com/u/90204879?v=4"
-                alt="John Moreira - Profile"
-                className="w-full h-full object-cover"
-              />
-            </motion.div>
+    <section id="sobre" className="section">
+      <div className="container-page">
+        <SectionHeading
+          index="01"
+          eyebrow="Sobre"
+          title={
+            <>
+              Desenvolvimento web <span className="text-zinc-500">com uma camada de inteligência.</span>
+            </>
+          }
+        />
 
-            {/* Decorative Elements */}
-            <motion.div
-              className="absolute -inset-8 border-2 border-cyan-500/30 rounded-2xl pointer-events-none"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-            />
-          </motion.div>
-
-          {/* Right Side - Content */}
-          <motion.div variants={containerVariants} className="text-center md:text-left">
-            <motion.h2
-              className="text-4xl md:text-5xl font-bold mb-6"
-              variants={itemVariants}
-            >
-              Sobre <span className="text-cyan-400">Mim</span>
-            </motion.h2>
-
-            <motion.div className="space-y-4 text-gray-300" variants={itemVariants}>
-              <p className="text-base md:text-lg leading-relaxed">
-              Sou um Desenvolvedor de Software Full-Stack com 2 anos de experiência prática no desenvolvimento de sistemas escaláveis
-              e interfaces de alta performance. Minha atuação é focada no ecossistema JavaScript (React, Next.js e Node.js), 
-              com sólida base em TypeScript e PHP.
-
-              </p>
-
-              <p className="text-base md:text-lg leading-relaxed">
-                Meu diferencial reside na convergência entre o desenvolvimento web tradicional e a Inteligência Artificial, 
-                aplicando princípios de Clean Code e POO para entregar soluções que conectam performance e inteligência.
-              </p>
-
-              <p className="text-base md:text-lg leading-relaxed">
-                 Busco oportunidades para evoluir tecnicamente e colaborar em projetos de desenvolvimento web 
-                 que gerem impacto real e soluções inovadoras.
-              </p>
-            </motion.div>
-
-            {/* Achievements */}
-            <motion.div
-              className="grid grid-cols-2 gap-4 mt-8"
-              variants={itemVariants}
-            >
-              {[
-                { icon: '🚀', text: 'Rápido & Eficiente' },
-                { icon: '🎨', text: 'Design Moderno' },
-                { icon: '📱', text: 'Responsivo' },
-                { icon: '⚡', text: 'Alto Desempenho' },
-              ].map((item, index) => (
-                <motion.div
-                  key={index}
-                  className="bg-slate-800/50 p-4 rounded-lg border border-slate-700 hover:border-cyan-500/50"
-                  whileHover={{ scale: 1.05 }}
-                >
-                  <div className="text-2xl mb-2">{item.icon}</div>
-                  <div className="text-sm">{item.text}</div>
-                </motion.div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {/* Bio */}
+          <Reveal className="card p-7 sm:p-9 lg:col-span-2 lg:row-span-2">
+            <div className="space-y-5 text-base leading-relaxed text-zinc-400 sm:text-lg">
+              {PROFILE.about.map((p, i) => (
+                <p key={i} className={i === 0 ? 'text-zinc-200' : undefined}>
+                  {p}
+                </p>
               ))}
-            </motion.div>
-          </motion.div>
-        </motion.div>
+            </div>
+
+            <div className="mt-10 grid gap-6 border-t border-white/[0.07] pt-8 sm:grid-cols-3">
+              {PRINCIPLES.map(({ icon: Icon, title, text }) => (
+                <div key={title}>
+                  <Icon className="mb-3 text-accent" size={20} />
+                  <p className="font-medium text-zinc-100">{title}</p>
+                  <p className="mt-1 text-sm text-zinc-500">{text}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+
+          {/* Diferencial IA */}
+          <Reveal delay={0.1} className="card relative overflow-hidden p-7">
+            <div
+              aria-hidden
+              className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent/20 blur-3xl"
+            />
+            <FiCpu className="relative mb-5 text-accent" size={24} />
+            <p className="relative text-lg font-medium text-zinc-50">Web + IA</p>
+            <p className="relative mt-2 text-sm leading-relaxed text-zinc-400">
+              Integração de APIs de LLMs e engenharia de prompt para criar funcionalidades inteligentes em produtos web.
+            </p>
+            <div className="relative mt-4 flex flex-wrap gap-2">
+              <span className="chip">
+                <FiTrendingUp /> Visão de negócio (Finanças)
+              </span>
+            </div>
+          </Reveal>
+
+          {/* Idiomas */}
+          <Reveal delay={0.15} className="card p-7">
+            <FiGlobe className="mb-5 text-accent" size={24} />
+            <p className="text-lg font-medium text-zinc-50">Idiomas</p>
+            <ul className="mt-4 space-y-2.5">
+              {LANGUAGES.map((l) => (
+                <li key={l.name} className="flex items-center justify-between text-sm">
+                  <span className="text-zinc-300">{l.name}</span>
+                  <span className="font-mono text-xs text-zinc-500">{l.level}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
       </div>
     </section>
   )
