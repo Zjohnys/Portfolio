@@ -10,7 +10,7 @@ export default function Experience() {
           index="03"
           eyebrow="Experiência"
           title="Onde já atuei"
-          description="Uma trajetória que começou ensinando tecnologia, passou pelo suporte e chegou ao desenvolvimento de produtos."
+          description="Uma trajetória que começou na análise de dados de negócio, passou pelo ensino e suporte de tecnologia e chegou ao desenvolvimento de produtos."
         />
 
         <ol className="relative">

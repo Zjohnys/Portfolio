@@ -197,6 +197,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tags: ['JavaScript', 'HTML', 'CSS', 'Acessibilidade'],
     image: '🌿',
     github: 'https://github.com/Zjohnys/Nature_Atypical_Page',
+    live: 'https://zjohnys.github.io/Nature_Atypical_Page/',
   },
   {
     id: 1,

@@ -9,7 +9,7 @@ export default function Education() {
         <SectionHeading index="05" eyebrow="Formação" title="Formação e certificações" />
 
         <div className="grid gap-4 lg:grid-cols-5">
-          <div className="grid gap-4 lg:col-span-3">
+          <div className="grid content-start gap-4 lg:col-span-3">
             {EDUCATION.map((ed, i) => (
               <Reveal key={ed.course} delay={i * 0.06} className="card card-hover flex gap-5 p-7">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-accent">

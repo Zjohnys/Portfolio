@@ -100,11 +100,9 @@ export default function Hero() {
               height={460}
               className="aspect-square w-full rounded-[1.6rem] object-cover grayscale-[15%]"
             />
-            <div className="absolute inset-x-2 bottom-2 rounded-b-[1.6rem] bg-gradient-to-t from-ink via-ink/70 to-transparent p-5 pt-16">
-              <p className="flex items-center gap-1.5 text-sm text-zinc-300">
-                <FiMapPin className="text-accent" /> {PROFILE.location}
-              </p>
-            </div>
+            <p className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-950/70 px-3 py-1.5 text-xs text-zinc-200 backdrop-blur-md">
+              <FiMapPin className="text-accent" /> {PROFILE.location}
+            </p>
           </div>
 
           {current && (

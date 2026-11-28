@@ -79,7 +79,7 @@ function ProjectCard({ project, large }: { project: PortfolioProject; large?: bo
               href={project.live}
               target="_blank"
               rel="noopener noreferrer"
-              className="relative z-10 ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-soft"
+              className="relative z-10 -my-2 ml-auto inline-flex items-center gap-1.5 py-2 text-xs font-medium text-accent hover:text-accent-soft"
             >
               <FiExternalLink size={13} /> Ver online
             </a>
